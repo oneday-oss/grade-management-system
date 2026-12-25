@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.ClazzMapper">
+
+    <sql id="classColumns">
+        c.id, c.class_no, c.class_name, c.major_id, c.grade_year, c.counselor, c.created_at,
+        m.major_name AS majorName, m.college_id AS collegeId, col.college_name AS collegeName
+    </sql>
+
+    <select id="selectClassPage" resultType="com.jxust.grade.entity.Clazz">
+        SELECT <include refid="classColumns"/>
+        FROM clazz c
+        LEFT JOIN major m ON c.major_id = m.id
+        LEFT JOIN college col ON m.college_id = col.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_name LIKE CONCAT('%', #{keyword}, '%') OR c.class_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR m.major_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="majorId != null">AND c.major_id = #{majorId}</if>
+            <if test="collegeId != null">AND m.college_id = #{collegeId}</if>
+        </where>
+        ORDER BY c.id ASC
+    </select>
+
+    <select id="selectClassList" resultType="com.jxust.grade.entity.Clazz">
+        SELECT <include refid="classColumns"/>
+        FROM clazz c
+        LEFT JOIN major m ON c.major_id = m.id
+        LEFT JOIN college col ON m.college_id = col.id
+        <where>
+            <if test="majorId != null">AND c.major_id = #{majorId}</if>
+            <if test="collegeId != null">AND m.college_id = #{collegeId}</if>
+        </where>
+        ORDER BY c.id ASC
+    </select>
+</mapper>

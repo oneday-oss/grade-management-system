@@ -1,0 +1,26 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Java
+server/target/
+*.class
+*.log
+
+# Node
+web/node_modules/
+web/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env & temp
+.env
+.env.*
+!.env.example
+logs/
+coverage/
+*.tmp
+*.swp

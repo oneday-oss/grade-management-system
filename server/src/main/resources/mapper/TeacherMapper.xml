@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.TeacherMapper">
+
+    <sql id="teacherColumns">
+        t.id, t.teacher_no, t.name, t.gender, t.college_id, t.title, t.phone, t.email, t.user_id, t.created_at,
+        col.college_name AS collegeName
+    </sql>
+
+    <select id="selectTeacherPage" resultType="com.jxust.grade.entity.Teacher">
+        SELECT <include refid="teacherColumns"/>
+        FROM teacher t
+        LEFT JOIN college col ON t.college_id = col.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%') OR t.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="collegeId != null">AND t.college_id = #{collegeId}</if>
+        </where>
+        ORDER BY t.teacher_no ASC
+    </select>
+
+    <select id="selectDetail" resultType="com.jxust.grade.entity.Teacher">
+        SELECT <include refid="teacherColumns"/>
+        FROM teacher t
+        LEFT JOIN college col ON t.college_id = col.id
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.jxust.grade.entity.Teacher">
+        SELECT <include refid="teacherColumns"/>
+        FROM teacher t
+        LEFT JOIN college col ON t.college_id = col.id
+        WHERE t.user_id = #{userId}
+    </select>
+</mapper>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.ScoreRecordMapper">
+
+    <sql id="scoreColumns">
+        sc.id, sc.selection_id, sc.teaching_class_id, sc.student_id, sc.regular_score, sc.midterm_score, sc.final_score,
+        sc.total_score, sc.grade_level, sc.grade_point, sc.status, sc.submit_time, sc.audit_by, sc.audit_time,
+        sc.audit_comment, sc.updated_at,
+        s.student_no AS studentNo, s.name AS studentName, c.class_name AS className, m.major_name AS majorName,
+        co.course_no AS courseNo, co.course_name AS courseName, co.credit AS credit, co.course_type AS courseType,
+        t.name AS teacherName, tc.semester_id AS semesterId, sem.semester_code AS semesterCode,
+        sem.semester_name AS semesterName, tc.class_name AS tcName,
+        tc.regular_ratio AS regularRatio, tc.midterm_ratio AS midtermRatio, tc.final_ratio AS finalRatio,
+        tc.teacher_id AS teacherId
+    </sql>
+
+    <sql id="scoreJoins">
+        FROM score_record sc
+        INNER JOIN teaching_class tc ON sc.teaching_class_id = tc.id
+        INNER JOIN course co ON tc.course_id = co.id
+        INNER JOIN teacher t ON tc.teacher_id = t.id
+        INNER JOIN semester sem ON tc.semester_id = sem.id
+        INNER JOIN student s ON sc.student_id = s.id
+        LEFT JOIN clazz c ON s.class_id = c.id
+        LEFT JOIN major m ON c.major_id = m.id
+    </sql>
+
+    <select id="selectByClass" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT <include refid="scoreColumns"/>
+        <include refid="scoreJoins"/>
+        WHERE sc.teaching_class_id = #{tcId}
+        ORDER BY s.student_no ASC
+    </select>
+
+    <select id="selectDetail" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT <include refid="scoreColumns"/>
+        <include refid="scoreJoins"/>
+        WHERE sc.id = #{id}
+    </select>
+
+    <select id="selectByTcAndStudent" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT sc.*
+        FROM score_record sc
+        WHERE sc.teaching_class_id = #{tcId} AND sc.student_id = #{studentId}
+    </select>
+
+    <select id="selectAuditPage" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT <include refid="scoreColumns"/>
+        <include refid="scoreJoins"/>
+        <where>
+            <if test="status != null">AND sc.status = #{status}</if>
+            <if test="semesterId != null">AND tc.semester_id = #{semesterId}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%') OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR co.course_name LIKE CONCAT('%', #{keyword}, '%') OR tc.class_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY sc.submit_time DESC, sc.id DESC
+    </select>
+
+    <select id="selectApprovedList" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT <include refid="scoreColumns"/>
+        <include refid="scoreJoins"/>
+        WHERE sc.status = 2
+        <if test="semesterId != null">AND tc.semester_id = #{semesterId}</if>
+        <if test="collegeId != null">AND co.college_id = #{collegeId}</if>
+        <if test="courseId != null">AND tc.course_id = #{courseId}</if>
+        <if test="tcId != null">AND sc.teaching_class_id = #{tcId}</if>
+        <if test="studentId != null">AND sc.student_id = #{studentId}</if>
+        <if test="teacherId != null">AND tc.teacher_id = #{teacherId}</if>
+        ORDER BY sc.total_score DESC, sc.id ASC
+    </select>
+
+    <select id="selectStudentScores" resultType="com.jxust.grade.entity.ScoreRecord">
+        SELECT <include refid="scoreColumns"/>
+        <include refid="scoreJoins"/>
+        WHERE sc.student_id = #{studentId} AND sc.status = 2
+        <if test="semesterId != null">AND tc.semester_id = #{semesterId}</if>
+        ORDER BY tc.semester_id DESC, sc.id ASC
+    </select>
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.ScoreReviewMapper">
+
+    <sql id="reviewColumns">
+        r.id, r.score_id, r.student_id, r.teaching_class_id, r.reason, r.status, r.reply, r.handler_id, r.handle_time, r.created_at,
+        s.student_no AS studentNo, s.name AS studentName, c.class_name AS className,
+        co.course_name AS courseName, tc.class_name AS tcName, t.name AS teacherName, sc.total_score AS totalScore
+    </sql>
+
+    <sql id="reviewJoins">
+        FROM score_review r
+        INNER JOIN score_record sc ON r.score_id = sc.id
+        INNER JOIN student s ON r.student_id = s.id
+        LEFT JOIN clazz c ON s.class_id = c.id
+        INNER JOIN teaching_class tc ON r.teaching_class_id = tc.id
+        INNER JOIN course co ON tc.course_id = co.id
+        INNER JOIN teacher t ON tc.teacher_id = t.id
+    </sql>
+
+    <select id="selectReviewPage" resultType="com.jxust.grade.entity.ScoreReview">
+        SELECT <include refid="reviewColumns"/>
+        <include refid="reviewJoins"/>
+        <where>
+            <if test="status != null">AND r.status = #{status}</if>
+            <if test="studentId != null">AND r.student_id = #{studentId}</if>
+            <if test="teacherId != null">AND tc.teacher_id = #{teacherId}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%') OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR co.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+    <select id="selectDetail" resultType="com.jxust.grade.entity.ScoreReview">
+        SELECT <include refid="reviewColumns"/>
+        <include refid="reviewJoins"/>
+        WHERE r.id = #{id}
+    </select>
+</mapper>

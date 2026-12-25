@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.CourseMapper">
+
+    <sql id="courseColumns">
+        co.id, co.course_no, co.course_name, co.college_id, co.credit, co.hours, co.course_type, co.description, co.created_at,
+        col.college_name AS collegeName
+    </sql>
+
+    <select id="selectCoursePage" resultType="com.jxust.grade.entity.Course">
+        SELECT <include refid="courseColumns"/>
+        FROM course co
+        LEFT JOIN college col ON co.college_id = col.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (co.course_no LIKE CONCAT('%', #{keyword}, '%') OR co.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="collegeId != null">AND co.college_id = #{collegeId}</if>
+            <if test="courseType != null and courseType != ''">AND co.course_type = #{courseType}</if>
+        </where>
+        ORDER BY co.course_no ASC
+    </select>
+
+    <select id="selectOptions" resultType="com.jxust.grade.entity.Course">
+        SELECT <include refid="courseColumns"/>
+        FROM course co
+        LEFT JOIN college col ON co.college_id = col.id
+        ORDER BY co.course_no ASC
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxust.grade.mapper.StudentMapper">
+
+    <sql id="studentColumns">
+        s.id, s.student_no, s.name, s.gender, s.class_id, s.enrollment_year, s.phone, s.email, s.status, s.user_id, s.created_at,
+        c.class_name AS className, m.id AS majorId, m.major_name AS majorName,
+        col.id AS collegeId, col.college_name AS collegeName
+    </sql>
+
+    <select id="selectStudentPage" resultType="com.jxust.grade.entity.Student">
+        SELECT <include refid="studentColumns"/>
+        FROM student s
+        LEFT JOIN clazz c ON s.class_id = c.id
+        LEFT JOIN major m ON c.major_id = m.id
+        LEFT JOIN college col ON m.college_id = col.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%') OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.class_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="classId != null">AND s.class_id = #{classId}</if>
+            <if test="majorId != null">AND c.major_id = #{majorId}</if>
+            <if test="collegeId != null">AND m.college_id = #{collegeId}</if>
+        </where>
+        ORDER BY s.student_no ASC
+    </select>
+
+    <select id="selectDetail" resultType="com.jxust.grade.entity.Student">
+        SELECT <include refid="studentColumns"/>
+        FROM student s
+        LEFT JOIN clazz c ON s.class_id = c.id
+        LEFT JOIN major m ON c.major_id = m.id
+        LEFT JOIN college col ON m.college_id = col.id
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.jxust.grade.entity.Student">
+        SELECT <include refid="studentColumns"/>
+        FROM student s
+        LEFT JOIN clazz c ON s.class_id = c.id
+        LEFT JOIN major m ON c.major_id = m.id
+        LEFT JOIN college col ON m.college_id = col.id
+        WHERE s.user_id = #{userId}
+    </select>
+</mapper>
